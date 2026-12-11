@@ -1,0 +1,67 @@
+appId: com.tokkyo.abysscode
+productName: AbyssCode
+executableName: AbyssCode
+copyright: "Copyright © 2026 tokkyo"
+artifactName: "${productName}-Setup-${version}.${ext}"
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - "!**/*.map"
+
+# Editable after install: the chat button prompt, the built-in plugins and the window icons.
+extraResources:
+  - from: resources
+    to: .
+    filter:
+      - "**/*"
+
+asar: true
+compression: maximum
+
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  executableName: AbyssCode
+  legalTrademarks: AbyssCode
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: AbyssCode
+  uninstallDisplayName: AbyssCode
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/uninstallerSidebar.bmp
+  installerHeader: build/installerHeader.bmp
+  # English first; Windows in Spanish gets the Spanish installer automatically.
+  installerLanguages:
+    - en_US
+    - es_ES
+  language: "1033"
+  multiLanguageInstaller: true
+  displayLanguageSelector: false
+  include: build/installer.nsh

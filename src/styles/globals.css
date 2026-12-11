@@ -1,0 +1,293 @@
+@import "tailwindcss";
+
+/* AbyssCode palette: black, purple and white. */
+:root {
+  --bg-canvas: #000000;
+  --bg-surface: #08080b;
+  --bg-primary: #0b0b0f;
+  --bg-elevated: #121218;
+  --bg-panel: #18181f;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(255, 255, 255, 0.08);
+
+  --border-primary: #1b1b23;
+  --border-secondary: #24242e;
+  --border-strong: #31313d;
+
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.68);
+  --text-tertiary: rgba(255, 255, 255, 0.42);
+  --text-quaternary: rgba(255, 255, 255, 0.26);
+
+  --accent: #7b3ff2;
+  --accent-hover: #8d57ff;
+  --accent-light: #b597ff;
+  --accent-soft: rgba(123, 63, 242, 0.14);
+  --accent-ring: rgba(123, 63, 242, 0.45);
+
+  --ok: #34d399;
+  --warn: #f5b544;
+  --danger: #ff5c6c;
+
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Cascadia Code", Consolas, monospace;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-primary: var(--bg-primary);
+  --color-elevated: var(--bg-elevated);
+  --color-panel: var(--bg-panel);
+  --color-hover: var(--bg-hover);
+  --color-active: var(--bg-active);
+
+  --color-line: var(--border-primary);
+  --color-line-2: var(--border-secondary);
+  --color-line-strong: var(--border-strong);
+
+  --color-fg: var(--text-primary);
+  --color-fg-2: var(--text-secondary);
+  --color-fg-3: var(--text-tertiary);
+  --color-fg-4: var(--text-quaternary);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-light: var(--accent-light);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"],
+.selectable,
+.selectable * {
+  user-select: text;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+::selection {
+  background: rgba(123, 63, 242, 0.45);
+  color: #fff;
+}
+
+/* Thin, quiet scrollbars. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag,
+.drag button,
+.drag input,
+.drag a,
+.drag [role="button"] {
+  -webkit-app-region: no-drag;
+}
+
+/* In the base layer so utilities such as outline-none can override them. */
+@layer base {
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-ring);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+}
+
+/* ── Abyss background: a faint purple glow behind the empty chat ── */
+.abyss-glow {
+  background:
+    radial-gradient(60% 45% at 50% 0%, rgba(123, 63, 242, 0.20) 0%, rgba(123, 63, 242, 0.06) 45%, transparent 75%),
+    radial-gradient(40% 30% at 50% 100%, rgba(123, 63, 242, 0.08) 0%, transparent 70%);
+}
+
+/* Gradient border used by the composer and highlighted cards. */
+.abyss-border {
+  position: relative;
+}
+.abyss-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(140deg, rgba(141, 87, 255, 0.55), rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.04) 65%, rgba(141, 87, 255, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Shimmering text for "thinking" states. */
+.shimmer-text {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0%, #ffffff 40%, rgba(181, 151, 255, 0.95) 50%, rgba(255, 255, 255, 0.35) 70%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.2s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+
+.pulse-dot {
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Caret at the end of a file the model is still writing. */
+.code-caret {
+  display: inline-block;
+  width: 7px;
+  height: 1.15em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  background: #9d6bff;
+  box-shadow: 0 0 8px rgba(157, 107, 255, 0.7);
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+/* ── Markdown inside assistant messages ── */
+.markdown {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.9);
+  word-wrap: break-word;
+}
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown p { margin: 0 0 0.85em; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4 {
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: 1.4em 0 0.6em;
+}
+.markdown h1 { font-size: 1.45em; }
+.markdown h2 { font-size: 1.25em; }
+.markdown h3 { font-size: 1.1em; }
+.markdown h4 { font-size: 1em; }
+.markdown ul, .markdown ol { margin: 0 0 0.9em; padding-left: 1.4em; }
+.markdown li { margin: 0.25em 0; }
+.markdown li::marker { color: var(--accent-light); }
+.markdown a { color: var(--accent-light); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(181, 151, 255, 0.4); }
+.markdown strong { color: #fff; font-weight: 600; }
+.markdown blockquote {
+  margin: 0 0 0.9em;
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 2px solid var(--accent);
+  color: var(--text-secondary);
+}
+.markdown hr { border: 0; border-top: 1px solid var(--border-secondary); margin: 1.4em 0; }
+.markdown :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  background: rgba(123, 63, 242, 0.14);
+  color: #d6c6ff;
+}
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1em;
+  font-size: 13.5px;
+  display: block;
+  overflow-x: auto;
+}
+.markdown th, .markdown td {
+  border: 1px solid var(--border-secondary);
+  padding: 6px 10px;
+  text-align: left;
+}
+.markdown th { background: var(--bg-elevated); color: #fff; font-weight: 600; }
+
+/* ── Syntax highlighting (highlight.js classes), AbyssCode theme ── */
+.hljs { color: #e6e6f0; background: transparent; }
+.hljs-comment, .hljs-quote { color: #6b6b80; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type, .hljs-doctag { color: #b597ff; }
+.hljs-built_in, .hljs-builtin-name { color: #8fb8ff; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string { color: #9fe3b8; }
+.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-link { color: #ffb38a; }
+.hljs-title, .hljs-section, .hljs-title.function_, .hljs-function .hljs-title { color: #f2c46d; }
+.hljs-variable, .hljs-template-variable, .hljs-params { color: #e6e6f0; }
+.hljs-attr, .hljs-name, .hljs-tag { color: #8fd3ff; }
+.hljs-meta, .hljs-selector-id, .hljs-selector-class { color: #ff8fb8; }
+.hljs-deletion { color: #ff7b8a; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 600; }
