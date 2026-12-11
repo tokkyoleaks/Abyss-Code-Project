@@ -17,7 +17,9 @@ param(
   [string]$Version = ''
 )
 
-$ErrorActionPreference = 'Stop'
+# Los comandos de fuera escriben avisos por stderr; eso no es un fallo. Cada
+# paso se comprueba por su codigo de salida.
+$ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -32,15 +34,21 @@ $parts = Join-Path $env:LOCALAPPDATA 'AbyssCode\model-parts'
 $joiner = Join-Path $root 'unir-modelo.ps1'
 
 function Step($text) { Write-Host "== $text" -ForegroundColor Cyan }
+function Fail($text) { Write-Host $text -ForegroundColor Red; exit 1 }
+function Run($log, [scriptblock]$block) {
+  & $block *> $log
+  return $LASTEXITCODE
+}
 
 # 1. Commit del codigo. Va antes de compilar porque el instalador guarda el
 #    commit del que salio, y asi "Check Update" compara contra el correcto.
 Step 'Revisando el repositorio'
-$dirty = @(git status --porcelain=v1)
+$dirty = @(git status --porcelain=v1 2>$null)
 if ($dirty.Count -gt 0) {
   if (-not $Message) { $Message = "Actualiza AbyssCode a $tag" }
-  git add -A
-  git commit -m $Message | Out-Null
+  git add -A 2>$null | Out-Null
+  git commit -m $Message 2>$null | Out-Null
+  if ($LASTEXITCODE -ne 0) { Fail 'No se pudo hacer el commit.' }
 }
 $branch = (git rev-parse --abbrev-ref HEAD).Trim()
 $head = (git rev-parse HEAD).Trim()
@@ -49,45 +57,47 @@ $head = (git rev-parse HEAD).Trim()
 if (-not $SkipBuild) {
   Step "Compilando $tag desde $($head.Substring(0, 7))"
   $buildInfo = Join-Path $root 'resources\build.json'
-  Set-Content -Path $buildInfo -Encoding UTF8 -Value (@{ version = $Version; commit = $head; built = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json)
+  $stamp = @{ version = $Version; commit = $head; built = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json
+  Set-Content -Path $buildInfo -Value $stamp -Encoding UTF8
   $log = Join-Path $env:TEMP "abyss-build-$Version.log"
-  & pnpm dist *> $log
-  if ($LASTEXITCODE -ne 0) {
+  $code = Run $log { pnpm dist }
+  if ($code -ne 0) {
     Get-Content $log -Tail 25
-    throw "La compilacion fallo. Log: $log"
+    Fail "La compilacion fallo. Log: $log"
   }
-  if (-not (Test-Path $setup)) { throw "No aparecio el instalador: $setup" }
+  if (-not (Test-Path $setup)) { Fail "No aparecio el instalador: $setup" }
 }
 
-if (-not (Test-Path $setup)) { throw "Falta el instalador: $setup" }
+if (-not (Test-Path $setup)) { Fail "Falta el instalador: $setup" }
 
 # 3. Push del codigo
-git push origin $branch
+Step "Subiendo $branch a GitHub"
+$push = Run (Join-Path $env:TEMP 'abyss-push.log') { git push origin $branch }
+if ($push -ne 0) { Get-Content (Join-Path $env:TEMP 'abyss-push.log') -Tail 10; Fail 'El push fallo.' }
 
-# 3. Subir a la release
+# 4. Subir a la release
 Step "Subiendo a la release $tag"
 $assets = @($setup)
 if (-not $NoModel) {
   if (Test-Path $parts) { $assets += (Get-ChildItem $parts -Filter '*.part*' -File | ForEach-Object { $_.FullName }) }
   if (Test-Path $joiner) { $assets += $joiner }
 }
+$upload = Run (Join-Path $env:TEMP 'abyss-upload.log') { gh release upload $tag @assets --clobber }
+if ($upload -ne 0) { Get-Content (Join-Path $env:TEMP 'abyss-upload.log') -Tail 10; Fail "La subida a la release $tag fallo." }
 
-& gh release upload $tag @assets --clobber
-if ($LASTEXITCODE -ne 0) { throw "La subida a la release $tag fallo." }
-
-# 4. Comprobar que lo publicado es lo compilado
+# 5. Comprobar que lo publicado es lo compilado
 Step 'Comprobando la descarga'
 $check = Join-Path $env:TEMP "abyss-release-check-$Version"
 Remove-Item $check -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $check | Out-Null
-& gh release download $tag -p "AbyssCode-Setup-$Version.exe" -D $check
+gh release download $tag -p "AbyssCode-Setup-$Version.exe" -D $check 2>$null
 $local = (Get-FileHash $setup -Algorithm SHA256).Hash
 $remote = (Get-FileHash (Join-Path $check "AbyssCode-Setup-$Version.exe") -Algorithm SHA256).Hash
-if ($local -ne $remote) { throw "El exe de la release no coincide con el compilado." }
+if ($local -ne $remote) { Fail 'El exe de la release no coincide con el compilado.' }
 
 $listed = (gh release view $tag --json assets | ConvertFrom-Json).assets
 Write-Host ''
-Write-Host "Release $tag al dia (commit $head)" -ForegroundColor Green
+Write-Host "Release $tag al dia (commit $($head.Substring(0, 7)))" -ForegroundColor Green
 foreach ($asset in $listed) {
   '{0,-40} {1,14:N0}  {2}' -f $asset.name, $asset.size, $asset.updatedAt
 }
