@@ -16,6 +16,7 @@ import type {
   ToolUseBlock,
   VerifierStep,
 } from '../shared/types'
+import { fitHistory, modelWindow } from './compact'
 import * as chats from './chats'
 import { ApiError, quickText, streamMessage, type MessageResult, type WireMessage } from './deepseek'
 import { tr } from './i18n'
@@ -31,7 +32,6 @@ type Emit = (event: AgentEvent) => void
 const MAX_STEPS = 80
 const MAX_SUBAGENT_STEPS = 30
 const MAX_FIX_ROUNDS = 2
-const MAX_OUTPUT_TOKENS = 64_000
 
 interface Run {
   controller: AbortController
@@ -83,9 +83,11 @@ export function describeTool(name: string, input: Record<string, unknown>): stri
     case 'grep': return `"${s('pattern')}"${s('path') ? ` en ${s('path')}` : ''}`
     case 'glob': return s('pattern')
     case 'web_search':
-    case 'find_ui': return s('query')
+    case 'find_ui':
+    case 'find_web_refs': return s('query')
     case 'read_ui': return `${s('author')}/${s('slug')}`
     case 'read_skill': return s('name')
+    case 'read_web_kit': return 'page'
     case 'web_fetch':
     case 'open_in_browser': return s('url')
     case 'command_output':
@@ -264,18 +266,19 @@ async function executeTool(
 
 // ── model calls ─────────────────────────────────────────────────────────────
 
-async function callModel(chat: Chat, run: Run, emit: Emit, apiKey: string, system: string, tools: Tool[]): Promise<MessageResult> {
+async function callModel(chat: Chat, run: Run, emit: Emit, apiKey: string, system: string, tools: Tool[], tight = false): Promise<MessageResult> {
   const settings = getSettings()
+  const window = modelWindow(settings.model)
   const partial: ContentBlock[] = []
   emit({ type: 'stream-start', chatId: chat.id })
   try {
     return await streamMessage(apiKey, {
       model: settings.model,
       system,
-      messages: toWire(chat.messages, settings.model),
+      messages: toWire(fitHistory(chat.messages, window.budgetChars, tight), settings.model),
       tools: tools.map(t => t.schema),
       effort: settings.effort,
-      maxTokens: MAX_OUTPUT_TOKENS,
+      maxTokens: window.maxTokens,
     }, run.controller.signal, {
       onBlockStart(index, block) {
         partial[index] = structuredClone(block)
@@ -328,13 +331,14 @@ async function runSubagent(plugin: Plugin, chat: Chat, run: Run, emit: Emit, api
   }
 
   for (let step = 0; step < MAX_SUBAGENT_STEPS; step++) {
+    const window = modelWindow(settings.model)
     const result = await streamMessage(apiKey, {
       model: settings.model,
       system,
-      messages: toWire(scratch.messages, settings.model),
+      messages: toWire(fitHistory(scratch.messages, window.budgetChars, false), settings.model),
       tools: tools.map(t => t.schema),
       effort: settings.effort === 'max' ? 'max' : 'high',
-      maxTokens: 32_000,
+      maxTokens: Math.min(window.maxTokens, 8_000),
     }, run.controller.signal)
     scratch.messages.push({ role: 'assistant', content: result.content, meta: { model: settings.model } })
     const uses = result.content.filter((b): b is ToolUseBlock => b.type === 'tool_use')
@@ -452,8 +456,10 @@ export async function send(chatId: string, input: SendInput, emit: Emit): Promis
   try {
     const plugins = activePlugins()
     const subagents = plugins.filter(p => p.type === 'subagent' && p.subagent)
+    const web = /p[aá]gina|sitio|landing|portfolio|portafolio|website|\bweb\b|html|interfaz/i.test(input.text)
     let fixRounds = 0
     let changed = false
+    let tight = false
     for (let step = 0; ; step++) {
       if (step >= MAX_STEPS) {
         addNotice(chat, emit, {
@@ -466,8 +472,20 @@ export async function send(chatId: string, input: SendInput, emit: Emit): Promis
         })
         break
       }
-      const system = systemPrompt({ workspace: chat.workspace, access: getSettings().access, language: getSettings().language, mode: chat.mode, plugins })
-      const result = await callModel(chat, run, emit, apiKey, system, TOOLS)
+      const system = systemPrompt({ workspace: chat.workspace, access: getSettings().access, language: getSettings().language, mode: chat.mode, plugins, web })
+      let result: MessageResult
+      try {
+        result = await callModel(chat, run, emit, apiKey, system, TOOLS, tight)
+        tight = false
+      } catch (error) {
+        // The history still did not fit. Compact harder and retry this step, without telling the user to start over.
+        if (error instanceof ApiError && error.code === 'CONTEXT' && !tight) {
+          tight = true
+          step--
+          continue
+        }
+        throw error
+      }
       pushMessage(chat, emit, { role: 'assistant', content: result.content, meta: { model: getSettings().model } })
 
       const uses = result.content.filter((b): b is ToolUseBlock => b.type === 'tool_use')

@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { SkillEntry } from '../shared/types'
 import { tr } from './i18n'
+import { RESOURCES } from './paths'
 import { getSettings, updateSettings } from './settings'
 import type { Tool } from './tools'
 
@@ -87,11 +88,12 @@ function entryFor(file: string): SkillEntry | null {
   return { id: `bundled-${name}`, name, file, enabled: true }
 }
 
-/** Register the desktop toolkits once. Skills the user already has are left as they are. */
+/** Register the desktop toolkits and the skills that ship with the app. */
 export function ensureBundledSkills(): void {
-  if (!fs.existsSync(BUNDLED_ROOT)) return
   const files: string[] = []
-  walkSkills(BUNDLED_ROOT, files)
+  const builtin = path.join(RESOURCES, 'skills')
+  if (fs.existsSync(builtin)) walkSkills(builtin, files)
+  if (fs.existsSync(BUNDLED_ROOT)) walkSkills(BUNDLED_ROOT, files)
   const current = getSettings().skills
   const known = new Set(current.map(skill => skill.file))
   const names = new Set(current.map(skill => skill.name))
@@ -125,7 +127,7 @@ export function skillsPrompt(): string {
     used += line.length
   }
   if (lines.length === 0) return ''
-  return '<skills>\nSkills disponibles. Cuando la tarea encaje con una (analizar un binario o una app empaquetada, Ghidra, IDA, o endurecer un programa propio contra ingeniería inversa), llama a read_skill con su name y sigue ese archivo. No improvises ese trabajo.\n' + lines.join('\n') + '\n</skills>'
+  return '<skills>\nSkills disponibles. Si la tarea es una página, una web, una landing o cualquier interfaz, llama primero a read_skill con name web-pages y sigue ese archivo. No entregues una página de una sola pasada. Para analizar un binario, Ghidra, IDA o endurecer un programa propio, llama a read_skill con la skill que encaje.\n' + lines.join('\n') + '\n</skills>'
 }
 
 export function readSkillText(name: string): string | null {

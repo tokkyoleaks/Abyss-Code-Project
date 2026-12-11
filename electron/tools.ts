@@ -8,6 +8,8 @@ import { tr } from './i18n'
 import { expandHome } from './paths'
 import { openInBrowser } from './browser'
 import { findUi, readUi } from './library'
+import { readWebKit } from './webkit'
+import { findWebRefs } from './webrepos'
 import { readSkill } from './skills'
 import { webFetch, webSearch } from './web'
 
@@ -602,7 +604,7 @@ const stopCommand: Tool = {
   },
 }
 
-export const TOOLS: Tool[] = [readFile, writeFile, editFile, listDir, globTool, grepTool, runCommand, commandOutput, stopCommand, webSearch, webFetch, openInBrowser, findUi, readUi, readSkill]
+export const TOOLS: Tool[] = [readFile, writeFile, editFile, listDir, globTool, grepTool, runCommand, commandOutput, stopCommand, webSearch, webFetch, openInBrowser, findUi, readUi, readSkill, readWebKit, findWebRefs]
 
 export function findTool(name: string): Tool | undefined {
   return TOOLS.find(tool => tool.schema.name === name)

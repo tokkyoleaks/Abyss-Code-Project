@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Northwind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@340;460;560&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #07080c;
+    --bg-2: #10131a;
+    --ink: #f4f1ea;
+    --muted: #a39e94;
+    --line: rgba(244, 241, 234, 0.12);
+    --accent: #d6ff4a;
+    --accent-ink: #14160c;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: Outfit, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 340;
+    line-height: 1.5;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  .nav {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 7vw;
+    background: rgba(7, 8, 12, 0.72);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { font-weight: 560; letter-spacing: -0.03em; }
+  .nav-links { display: flex; gap: 28px; color: var(--muted); font-size: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 42px; padding: 0 18px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    font-weight: 560; font-size: 14px;
+    transition: transform .25s ease, background .25s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .hero {
+    position: relative; min-height: 92vh; padding: 10vh 7vw 8vh;
+    display: grid; align-content: end; overflow: hidden;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(30px); opacity: .85;
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+  .orb.a { width: 46vw; height: 46vw; left: -8vw; top: -10vh; background: #3a2a12; }
+  .orb.b { width: 38vw; height: 38vw; right: -6vw; top: 8vh; background: #1c2a14; animation-delay: -6s; }
+  .orb.c { width: 28vw; height: 28vw; left: 34vw; bottom: -12vh; background: #241820; animation-duration: 22s; }
+  @keyframes drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(4vw, -3vh, 0) scale(1.08); }
+  }
+  .hero-copy { position: relative; max-width: 920px; }
+  .kicker {
+    color: var(--accent); letter-spacing: .16em; text-transform: uppercase;
+    font-size: 12px; font-weight: 560; margin: 0 0 18px;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 400; letter-spacing: -0.035em;
+    font-size: clamp(52px, 8vw, 108px); line-height: .92; margin: 0;
+  }
+  h1 em { font-style: italic; }
+  .lede { max-width: 520px; color: var(--muted); font-size: 18px; margin: 28px 0 0; }
+  .hero-actions { display: flex; gap: 12px; margin-top: 32px; }
+  .rise { animation: rise .9s ease both; }
+  .rise.d2 { animation-delay: .12s; }
+  .rise.d3 { animation-delay: .24s; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  .marquee {
+    border-block: 1px solid var(--line); overflow: hidden; padding: 16px 0;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .18em; font-size: 12px;
+  }
+  .marquee-track { display: flex; gap: 48px; width: max-content; animation: slide 28s linear infinite; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  section { padding: 96px 7vw; }
+  .split { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: end; }
+  h2 {
+    font-family: var(--serif); font-size: clamp(36px, 5vw, 68px);
+    line-height: .95; font-weight: 400; margin: 0; letter-spacing: -0.03em;
+  }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .card {
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: 22px;
+    padding: 28px; min-height: 240px; display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform .35s ease, border-color .35s ease;
+  }
+  .card:hover { transform: translateY(-6px); border-color: rgba(214, 255, 74, .45); }
+  .num { font-family: var(--serif); font-size: 40px; }
+  .card h3 { margin: 0 0 8px; font-size: 20px; font-weight: 560; letter-spacing: -0.03em; }
+  .card p { margin: 0; color: var(--muted); }
+  .band {
+    margin: 0 7vw 96px; border-radius: 28px; padding: 64px 48px;
+    background:
+      radial-gradient(600px 240px at 10% 0%, rgba(214,255,74,.18), transparent 60%),
+      var(--bg-2);
+    border: 1px solid var(--line);
+    display: flex; justify-content: space-between; gap: 32px; align-items: end;
+  }
+  footer {
+    padding: 28px 7vw 40px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; color: var(--muted); font-size: 14px;
+  }
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .split, .grid, .band, footer { grid-template-columns: 1fr; display: grid; }
+    .band { margin: 0 20px 64px; padding: 32px 22px; }
+    section, .nav, .hero { padding-left: 20px; padding-right: 20px; }
+  }
+</style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top">Northwind</a>
+    <nav class="nav-links">
+      <a href="#work">Trabajo</a>
+      <a href="#method">Método</a>
+      <a href="#contact">Contacto</a>
+    </nav>
+    <a class="btn" href="#contact">Empezar</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="orb a"></div>
+      <div class="orb b"></div>
+      <div class="orb c"></div>
+      <div class="hero-copy">
+        <p class="kicker rise">Estudio de producto</p>
+        <h1 class="rise d2">Sitios que se sienten <em>hechos a mano.</em></h1>
+        <p class="lede rise d3">Diseñamos páginas con ritmo, tipo y movimiento. Nada de plantillas grises ni bloques vacíos.</p>
+        <div class="hero-actions rise d3">
+          <a class="btn" href="#work">Ver el trabajo</a>
+          <a class="btn ghost" href="#method">Cómo trabajamos</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Dirección de arte</span><span>Movimiento</span><span>Tipografía</span><span>Producto</span>
+        <span>Dirección de arte</span><span>Movimiento</span><span>Tipografía</span><span>Producto</span>
+      </div>
+    </div>
+
+    <section id="work">
+      <div class="split">
+        <h2>Tres piezas. Un mismo pulso.</h2>
+        <p class="lede">Cada bloque tiene un trabajo. El título presenta, las tarjetas enseñan, el cierre pide una acción.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="num">01</div>
+          <div>
+            <h3>Identidad</h3>
+            <p>Un acento, un fondo y una serifa. El resto se aparta para que eso se lea.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="num">02</div>
+          <div>
+            <h3>Movimiento</h3>
+            <p>El fondo se desplaza despacio. Las tarjetas suben al pasar el cursor. Nada parpadea.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="num">03</div>
+          <div>
+            <h3>Cierre</h3>
+            <p>Una banda final con una sola acción. El visitante sabe qué hacer.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="contact">
+      <div>
+        <p class="kicker">Siguiente paso</p>
+        <h2>Cuéntanos el producto.</h2>
+      </div>
+      <a class="btn" href="mailto:hola@northwind.test">Escribir</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>Northwind</span>
+    <span>Madrid · 2026</span>
+  </footer>
+</body>
+</html>

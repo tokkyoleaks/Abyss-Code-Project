@@ -27,6 +27,7 @@ import { buildPluginAutoprompt, quickPrompt } from './prompts'
 import { hardenSession, hardenWindow, isAllowedExternal, refuseDebugLaunch } from './security'
 import { getApiKey, getSettings, setApiKey, settingsView, updateSettings, workspaceOf } from './settings'
 import { stopAllBackground } from './tools'
+import { checkForUpdate, installUpdate } from './update'
 
 // Automated tests of the unpackaged app: isolated profile, and a window that
 // stays hidden so it cannot be clicked by accident while the test drives it.
@@ -213,6 +214,8 @@ function registerIpc(): void {
     return settingsView()
   })
   handle('pc:clear-cache', () => clearCache())
+  handle('update:check', () => checkForUpdate())
+  handle('update:install', () => installUpdate())
 
   handle('key:set', async (raw: string) => {
     const key = typeof raw === 'string' ? raw.trim() : ''

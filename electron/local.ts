@@ -41,6 +41,11 @@ export function localRoot(): string {
 const serverExe = () => path.join(localRoot(), 'llama', 'llama-server.exe')
 const modelsDir = () => path.join(localRoot(), 'models')
 
+/** Context length the running local server was started with. */
+export function contextLimit(): number {
+  return launchTune().ctx
+}
+
 export function isLocal(model: string): boolean {
   return model.startsWith(LOCAL_PREFIX)
 }

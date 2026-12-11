@@ -61,6 +61,10 @@ const api = {
     optimize: () => invoke<SettingsView>('pc:optimize'),
     clearCache: () => invoke<{ bytes: number }>('pc:clear-cache'),
   },
+  update: {
+    check: () => invoke<{ behind: boolean; local: string; remote: string; message: string }>('update:check'),
+    install: () => invoke<void>('update:install'),
+  },
   chats: {
     list: () => invoke<ChatSummary[]>('chats:list'),
     get: (id: string) => invoke<Chat | null>('chats:get', id),

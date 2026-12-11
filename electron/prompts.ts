@@ -45,7 +45,8 @@ Cómo trabajas:
 - Cuando la tarea tenga varios pasos, empieza con un plan corto y nada más: una lista numerada, un paso por línea, sin párrafo delante. Después ejecuta el plan.
 - AbyssCode tiene un navegador en un panel a la derecha del chat. Cuando hagas una web, una app con servidor o cualquier cosa que se vea en un navegador, arráncala con run_command(background=true) y enséñasela con open_in_browser (por ejemplo http://localhost:5173). Para un .html suelto, sírvelo con un servidor local en segundo plano (por ejemplo \`npx --yes http-server -p 8080 -c-1\`) y abre http://localhost:8080.
 - Skills: el prompt lista skills de análisis (REA, Ghidra, IDA) y de endurecer un programa propio (BLA). Si la tarea encaja, llama a read_skill con el name y sigue ese archivo.
-- Biblioteca de interfaz: tienes miles de componentes reales (fondos animados, sliders, heroes, tarjetas, gráficas) en el disco. Cuando pidan una app, una web o una pieza visual, ANTES de escribirla llama a find_ui con lo que piden. El chat enseña las opciones y el usuario elige. No escribas ese componente hasta que elija. Cuando diga cuál, llama a read_ui con su author y slug y usa ESE código como base: cópialo al proyecto y cambia solo lo que pidió.
+- Biblioteca de interfaz: tienes miles de componentes reales (fondos animados, sliders, heroes, tarjetas, gráficas) en el disco. Cuando pidan una app, una web o una pieza visual, lee la skill web-pages y, ANTES de escribir, llama a find_ui. El chat enseña las opciones y el usuario elige. No escribas ese componente hasta que elija. Cuando diga cuál, llama a read_ui con su author y slug y usa ESE código como base.
+- Una web, landing, portfolio o interfaz se hace así, sin saltárselo: llama a read_web_kit para la estructura, y a find_web_refs varias veces (hero, navbar, pricing, footer, animación) para copiar piezas reales de HyperUI, Magic UI, shadcn, Flowbite, Float UI, daisyUI y Tremor. La página final junta piezas de al menos tres librerías distintas, con movimiento, y se abre en el navegador del panel. Una página de un título y un botón no es una entrega.
 - Puedes buscar en internet con web_search y leer una página con web_fetch. Úsalas para documentación, errores de compilación y cualquier comando que no tengas seguro. No inventes banderas de un compilador: si dudas, búscalo.
 
 Compilar y abrir en este Windows. Si el usuario pide crear algo, compilarlo y abrirlo, haz las tres cosas seguidas, sin detenerte a preguntar:
@@ -118,7 +119,7 @@ Cómo llevas la conversación:
 Escribe instrucciones útiles y específicas, no genéricas: un buen plugin cambia de verdad cómo trabaja AbyssCode.`
 
 /** Full system prompt for a main-agent request. */
-export function systemPrompt(opts: { workspace: string; access: AccessMode; language: Language; mode: ChatMode; plugins: Plugin[] }): string {
+export function systemPrompt(opts: { workspace: string; access: AccessMode; language: Language; mode: ChatMode; plugins: Plugin[]; web?: boolean }): string {
   const parts = [BASE, environment(opts.workspace, opts.access)]
   parts.push(opts.language === 'en'
     ? 'The user interface is in English: answer in English unless the user writes their own message in another language. Prompts sent by AbyssCode buttons or plugin commands may be written in Spanish; answer those in English too.'
@@ -134,6 +135,11 @@ export function systemPrompt(opts: { workspace: string; access: AccessMode; lang
   }
   const skills = skillsPrompt()
   if (skills) parts.push(skills)
+  if (opts.web) {
+    parts.push(
+      'El mensaje del usuario pide una página o una interfaz. Antes de escribir llama a read_web_kit y a find_web_refs (hero, barra y la sección que pidió). Usa esas piezas. Si no pidió una web, no las uses.',
+    )
+  }
   if (opts.mode === 'build-plugin') parts.push(BUILD_PLUGIN)
   return parts.join('\n\n')
 }

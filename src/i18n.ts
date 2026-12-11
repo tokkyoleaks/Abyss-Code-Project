@@ -124,6 +124,8 @@ const es = {
   'tool.find_ui': 'Biblioteca de interfaz',
   'tool.read_ui': 'Leer componente',
   'tool.read_skill': 'Leer skill',
+  'tool.read_web_kit': 'Página base',
+  'tool.find_web_refs': 'Librerías web',
   'tool.use_this': 'Usar este',
   'tool.no_preview': 'Este no trae un fondo pintado',
   'tool.command_output': 'Leer salida',
@@ -250,6 +252,12 @@ const es = {
   'system.cleared': 'Caché limpiada ({size}).',
   'system.library': 'Biblioteca de componentes',
   'system.library_desc': 'De aquí salen los fondos, sliders y piezas que el chat te deja elegir.',
+  'system.check_update': 'Check Update',
+  'system.check_update_desc': 'Mira si en GitHub hay un push nuevo de AbyssCode.',
+  'system.up_to_date': 'Está al día.',
+  'system.update_available': 'Hay un push nuevo: {message}',
+  'system.install': 'Install',
+  'system.updating': 'Bajando los cambios. La app se va a cerrar y abrir.',
 }
 
 type Key = keyof typeof es
@@ -377,6 +385,8 @@ const en: Record<Key, string> = {
   'tool.find_ui': 'UI library',
   'tool.read_ui': 'Read component',
   'tool.read_skill': 'Read skill',
+  'tool.read_web_kit': 'Base page',
+  'tool.find_web_refs': 'Web libraries',
   'tool.use_this': 'Use this',
   'tool.no_preview': 'This one has no painted background',
   'tool.command_output': 'Read output',
@@ -503,6 +513,12 @@ const en: Record<Key, string> = {
   'system.cleared': 'Cache cleared ({size}).',
   'system.library': 'Component library',
   'system.library_desc': 'Backgrounds, sliders and pieces the chat lets you pick from.',
+  'system.check_update': 'Check Update',
+  'system.check_update_desc': 'Looks on GitHub for a new AbyssCode push.',
+  'system.up_to_date': 'Up to date.',
+  'system.update_available': 'There is a new push: {message}',
+  'system.install': 'Install',
+  'system.updating': 'Downloading the changes. The app will close and open again.',
 }
 
 const dictionaries: Record<Language, Record<Key, string>> = { es, en }

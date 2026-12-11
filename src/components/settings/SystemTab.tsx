@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useT } from '../../i18n'
 import { useApp } from '../../store'
-import { Bolt, Cpu, FolderOpen, Trash } from '../icons'
+import { Bolt, Cpu, FolderOpen, Refresh, Trash } from '../icons'
 import { Button } from '../ui'
 
 interface Info {
@@ -27,7 +27,9 @@ export function SystemTab() {
   const toast = useApp(s => s.toast)
   const [info, setInfo] = useState<Info | null>(null)
   const [library, setLibrary] = useState('')
-  const [busy, setBusy] = useState<'optimize' | 'cache' | null>(null)
+  const [busy, setBusy] = useState<'optimize' | 'cache' | 'update' | 'install' | null>(null)
+  const [updateNote, setUpdateNote] = useState('')
+  const [canInstall, setCanInstall] = useState(false)
 
   const refresh = () => {
     void window.abyss.pc.info().then(setInfo)
@@ -41,6 +43,31 @@ export function SystemTab() {
     setSettingsView(view)
     setBusy(null)
     toast('ok', t('system.optimized'))
+  }
+
+  const checkUpdate = async () => {
+    setBusy('update')
+    setUpdateNote('')
+    setCanInstall(false)
+    try {
+      const result = await window.abyss.update.check()
+      setCanInstall(result.behind)
+      setUpdateNote(result.behind ? t('system.update_available', { message: result.message || result.remote }) : t('system.up_to_date'))
+    } catch (error) {
+      toast('error', error instanceof Error ? error.message : String(error))
+    }
+    setBusy(null)
+  }
+
+  const installUpdate = async () => {
+    setBusy('install')
+    setUpdateNote(t('system.updating'))
+    try {
+      await window.abyss.update.install()
+    } catch (error) {
+      toast('error', error instanceof Error ? error.message : String(error))
+      setBusy(null)
+    }
   }
 
   const clear = async () => {
@@ -84,6 +111,20 @@ export function SystemTab() {
             {info && <p className="m-0 mt-1 text-[12.5px] text-fg-2">{t('system.cache_size', { size: formatBytes(info.bytes) })}</p>}
           </div>
           <Button variant="secondary" disabled={busy !== null} onClick={() => void clear()}>{t('system.clear')}</Button>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-[rgba(255,255,255,0.015)] p-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="m-0 flex items-center gap-2 text-[13.5px] font-medium text-fg"><Refresh size={16} className="text-accent-light" /> {t('system.check_update')}</p>
+            <p className="m-0 mt-1 text-[12.5px] leading-relaxed text-fg-3">{t('system.check_update_desc')}</p>
+            {updateNote && <p className="m-0 mt-2 text-[12.5px] text-fg-2">{updateNote}</p>}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button variant="secondary" disabled={busy !== null} onClick={() => void checkUpdate()}>{t('system.check_update')}</Button>
+            {canInstall && <Button variant="primary" disabled={busy !== null} onClick={() => void installUpdate()}>{t('system.install')}</Button>}
+          </div>
         </div>
       </section>
 
