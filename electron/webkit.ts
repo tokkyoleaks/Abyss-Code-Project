@@ -4,15 +4,14 @@ import { tr } from './i18n'
 import { RESOURCES } from './paths'
 import type { Tool } from './tools'
 
-/** The finished page the model must copy before it changes a word. */
+/** Quality reference only. The delivered page is built from the web libraries. */
 export const readWebKit: Tool = {
   kind: 'control',
   schema: {
     name: 'read_web_kit',
     description:
-      'Read the built-in web page: a complete animated landing (nav, hero, marquee, cards, closing band, footer) in one HTML file. ' +
-      'Call this before writing any website, landing, portfolio or interface. ' +
-      'Copy the file into the project, then change the words, colors and sections to match the request. Keep the layout, type and motion.',
+      'Read the built-in page only as a quality reference: type, motion, spacing. ' +
+      'Do not publish it with the names swapped. A website is built from find_web_refs pieces, not from this file alone.',
     input_schema: { type: 'object', properties: {} },
   },
   paths: () => [],
@@ -22,8 +21,8 @@ export const readWebKit: Tool = {
       const html = fs.readFileSync(file, 'utf8')
       return {
         text: tr(
-          'Esta es la página base. Cópiala entera al proyecto como index.html. Después cambia los textos, el nombre y los colores a lo que pidió el usuario. No borres la navegación, el hero, el movimiento, las tarjetas ni el cierre. Si hace falta otra sección, clona una que ya exista.\n\n' + html,
-          'This is the base page. Copy it whole into the project as index.html. Then change the words, the name and the colors to what the user asked. Do not remove the nav, the hero, the motion, the cards or the close. If another section is needed, clone one that already exists.\n\n' + html,
+          'Referencia de calidad, no la página a entregar. Quédate con el tipo de letra, el movimiento y el aire. El contenido sale de find_web_refs. Prohibido publicar esto cambiando solo el nombre, con "Tool 1", enlaces inventados o placehold.co.\n\n' + html,
+          'A quality reference, not the page to ship. Keep the type, the motion and the spacing. The content comes from find_web_refs. Do not publish this file with the name changed, with "Tool 1", invented links or placehold.co.\n\n' + html,
         ),
       }
     } catch {

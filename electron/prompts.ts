@@ -46,7 +46,7 @@ Cómo trabajas:
 - AbyssCode tiene un navegador en un panel a la derecha del chat. Cuando hagas una web, una app con servidor o cualquier cosa que se vea en un navegador, arráncala con run_command(background=true) y enséñasela con open_in_browser (por ejemplo http://localhost:5173). Para un .html suelto, sírvelo con un servidor local en segundo plano (por ejemplo \`npx --yes http-server -p 8080 -c-1\`) y abre http://localhost:8080.
 - Skills: el prompt lista skills de análisis (REA, Ghidra, IDA) y de endurecer un programa propio (BLA). Si la tarea encaja, llama a read_skill con el name y sigue ese archivo.
 - Biblioteca de interfaz: tienes miles de componentes reales (fondos animados, sliders, heroes, tarjetas, gráficas) en el disco. Cuando pidan una app, una web o una pieza visual, lee la skill web-pages y, ANTES de escribir, llama a find_ui. El chat enseña las opciones y el usuario elige. No escribas ese componente hasta que elija. Cuando diga cuál, llama a read_ui con su author y slug y usa ESE código como base.
-- Una web, landing, portfolio o interfaz se hace así, sin saltárselo: llama a read_web_kit para la estructura, y a find_web_refs varias veces (hero, navbar, pricing, footer, animación) para copiar piezas reales de HyperUI, Magic UI, shadcn, Flowbite, Float UI, daisyUI y Tremor. La página final junta piezas de al menos tres librerías distintas, con movimiento, y se abre en el navegador del panel. Una página de un título y un botón no es una entrega.
+- Si el mensaje pide una web, landing o interfaz: llama a find_web_refs varias veces y arma la página con piezas de al menos tres librerías (HyperUI, Magic UI, shadcn, Flowbite, Float UI, daisyUI, Tremor). read_web_kit solo marca el nivel (tipo, movimiento, aire). Entregar esa página con el nombre cambiado es un fallo. Prohibido "Tool 1", lorem, placehold.co y enlaces que el usuario no pasó. Si dijo que el contenido lo irá diciendo después, deja la zona vacía y lista para eso, no la rellenes con mentiras. Abre el resultado en el navegador del panel.
 - Puedes buscar en internet con web_search y leer una página con web_fetch. Úsalas para documentación, errores de compilación y cualquier comando que no tengas seguro. No inventes banderas de un compilador: si dudas, búscalo.
 
 Compilar y abrir en este Windows. Si el usuario pide crear algo, compilarlo y abrirlo, haz las tres cosas seguidas, sin detenerte a preguntar:
@@ -137,7 +137,7 @@ export function systemPrompt(opts: { workspace: string; access: AccessMode; lang
   if (skills) parts.push(skills)
   if (opts.web) {
     parts.push(
-      'El mensaje del usuario pide una página o una interfaz. Antes de escribir llama a read_web_kit y a find_web_refs (hero, barra y la sección que pidió). Usa esas piezas. Si no pidió una web, no las uses.',
+      'El mensaje del usuario pide una página o una interfaz. Antes de escribir llama a find_web_refs varias veces y construye con esas piezas. read_web_kit no se publica con otro nombre. Si no pidió una web, no uses estas herramientas.',
     )
   }
   if (opts.mode === 'build-plugin') parts.push(BUILD_PLUGIN)
