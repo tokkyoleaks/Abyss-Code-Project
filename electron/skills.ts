@@ -1,0 +1,161 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import type { SkillEntry } from '../shared/types'
+import { tr } from './i18n'
+import { getSettings, updateSettings } from './settings'
+import type { Tool } from './tools'
+
+/** The GitHub toolkits on the desktop: REA, ReVa, IDAPython and BLA. */
+const BUNDLED_ROOT = 'C:\\Users\\tokky\\Desktop\\Tools para AbyssCode'
+const SKIP_DIR = new Set(['node_modules', '.git', 'dist', 'coverage', 'ctf-pwn', 'ctf-crypto'])
+
+const MAX_TOTAL = 8_000
+
+function skillName(file: string, text: string): string {
+  const named = text.match(/^name:\s*(.+)$/m)
+  if (named?.[1]) return named[1].trim().slice(0, 80)
+  return path.basename(path.dirname(file))
+}
+
+function collect(dir: string): string[] {
+  const direct = path.join(dir, 'SKILL.md')
+  if (fs.existsSync(direct)) return [direct]
+  let entries: fs.Dirent[]
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true })
+  } catch {
+    return []
+  }
+  const found: string[] = []
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue
+    const file = path.join(dir, entry.name, 'SKILL.md')
+    if (fs.existsSync(file)) found.push(file)
+    if (found.length >= 40) break
+  }
+  return found
+}
+
+export function addSkillsFrom(dir: string): SkillEntry[] {
+  const current = getSettings().skills
+  const known = new Set(current.map(skill => skill.file))
+  const added: SkillEntry[] = []
+  for (const file of collect(dir)) {
+    if (known.has(file)) continue
+    let text = ''
+    try { text = fs.readFileSync(file, 'utf8') } catch { continue }
+    added.push({
+      id: `${Date.now().toString(36)}-${added.length}-${path.basename(path.dirname(file))}`.slice(0, 60),
+      name: skillName(file, text),
+      file,
+      enabled: true,
+    })
+  }
+  updateSettings({ skills: [...current, ...added] })
+  return added
+}
+
+export function setSkillEnabled(id: string, enabled: boolean): void {
+  updateSettings({
+    skills: getSettings().skills.map(skill => (skill.id === id ? { ...skill, enabled } : skill)),
+  })
+}
+
+export function removeSkill(id: string): void {
+  updateSettings({ skills: getSettings().skills.filter(skill => skill.id !== id) })
+}
+
+function walkSkills(dir: string, out: string[]): void {
+  let entries: fs.Dirent[]
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true })
+  } catch {
+    return
+  }
+  for (const entry of entries) {
+    if (SKIP_DIR.has(entry.name)) continue
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) walkSkills(full, out)
+    else if (entry.name === 'SKILL.md' && !full.includes(`${path.sep}.cursor-plugin${path.sep}`) && !full.includes(`${path.sep}commit${path.sep}`)) out.push(full)
+  }
+}
+
+function entryFor(file: string): SkillEntry | null {
+  let text = ''
+  try { text = fs.readFileSync(file, 'utf8') } catch { return null }
+  const name = skillName(file, text)
+  return { id: `bundled-${name}`, name, file, enabled: true }
+}
+
+/** Register the desktop toolkits once. Skills the user already has are left as they are. */
+export function ensureBundledSkills(): void {
+  if (!fs.existsSync(BUNDLED_ROOT)) return
+  const files: string[] = []
+  walkSkills(BUNDLED_ROOT, files)
+  const current = getSettings().skills
+  const known = new Set(current.map(skill => skill.file))
+  const names = new Set(current.map(skill => skill.name))
+  const added: SkillEntry[] = []
+  for (const file of files) {
+    const entry = entryFor(file)
+    if (!entry || known.has(entry.file) || names.has(entry.name)) continue
+    known.add(entry.file)
+    names.add(entry.name)
+    added.push(entry)
+  }
+  if (added.length) updateSettings({ skills: [...current, ...added] })
+}
+
+function blurb(file: string): string {
+  let text = ''
+  try { text = fs.readFileSync(file, 'utf8') } catch { return '' }
+  const folded = text.match(/^description:\s*>-?\s*\n([\s\S]*?)\n(?:\w|---)/m)
+  const source = folded?.[1]?.replace(/\s+/g, ' ') ?? text.match(/^description:\s*(.+)$/m)?.[1] ?? ''
+  return source.trim().slice(0, 160)
+}
+
+/** A short index. The model loads a full skill with read_skill only when the task needs it. */
+export function skillsPrompt(): string {
+  const lines: string[] = []
+  let used = 0
+  for (const skill of getSettings().skills) {
+    if (!skill.enabled || used >= MAX_TOTAL) continue
+    const line = `- ${skill.name}: ${blurb(skill.file)}`
+    lines.push(line)
+    used += line.length
+  }
+  if (lines.length === 0) return ''
+  return '<skills>\nSkills disponibles. Cuando la tarea encaje con una (analizar un binario o una app empaquetada, Ghidra, IDA, o endurecer un programa propio contra ingeniería inversa), llama a read_skill con su name y sigue ese archivo. No improvises ese trabajo.\n' + lines.join('\n') + '\n</skills>'
+}
+
+export function readSkillText(name: string): string | null {
+  const skill = getSettings().skills.find(item => item.enabled && item.name === name)
+  if (!skill) return null
+  try {
+    return fs.readFileSync(skill.file, 'utf8').replace(/^---[\s\S]*?---\s*/, '').trim().slice(0, 14_000)
+  } catch {
+    return null
+  }
+}
+
+export const readSkill: Tool = {
+  kind: 'control',
+  schema: {
+    name: 'read_skill',
+    description:
+      'Load one installed skill before a task it covers: reverse-engineer-anything, reverse-engineering, binary-triage, deep-analysis, idapython, pyghidra-scripting, blind-llm-agents (harden your own program), and the others listed in the prompt. ' +
+      'Pass the skill name exactly.',
+    input_schema: {
+      type: 'object',
+      properties: { name: { type: 'string', description: 'Skill name, e.g. reverse-engineer-anything or blind-llm-agents.' } },
+      required: ['name'],
+    },
+  },
+  paths: () => [],
+  async run(input) {
+    const name = String(input.name ?? '').trim()
+    const text = readSkillText(name)
+    if (!text) return { text: tr(`No hay una skill activa llamada "${name}".`, `No active skill named "${name}".`), isError: true }
+    return { text }
+  },
+}

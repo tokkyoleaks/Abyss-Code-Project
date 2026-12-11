@@ -1,0 +1,30 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/partialJson.ts",
+  "language": "ts",
+  "kind": "wasm",
+  "crate_name": "partialjson-rs",
+  "exports": [
+    {
+      "name": "parsePartialObject",
+      "file": "src/partialJson.ts",
+      "line": 8,
+      "params": [
+        {
+          "name": "raw",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

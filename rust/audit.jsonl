@@ -1,0 +1,2 @@
+{"time":"2026-12-11T03:10:08Z","command":"gate","change":"gate","unit":"src/partialJson.ts","crate":"partialjson-rs","crate_dir":"rust/partialjson-rs","cases":{"matched":194,"total":194},"gate":{"passed":false,"checks_passed":18,"checks":19,"failed":["fmt"]},"version":"5.3.1"}
+{"time":"2026-12-11T03:10:13Z","command":"gate","change":"gate","unit":"src/partialJson.ts","crate":"partialjson-rs","crate_dir":"rust/partialjson-rs","cases":{"matched":194,"total":194},"gate":{"passed":true,"checks_passed":19,"checks":19},"version":"5.3.1"}

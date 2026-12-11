@@ -1,0 +1,67 @@
+{
+  "unit": "src/partialJson.ts",
+  "files": 1,
+  "fingerprint": "1c82c15d21093e3e",
+  "file_sha256": {
+    "src/partialJson.ts": "6f3169c1fd8c64c9278f91c20ba9a7401c633eda57c7878d2c114527b4ec5b9c"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 194,
+  "cases_hash": "350ca2951fa0ebe2",
+  "coverage": {
+    "lines": 86,
+    "reached": 84,
+    "files": [
+      {
+        "file": "src/partialJson.ts",
+        "lines": 86,
+        "reached": 84,
+        "missed": "68-69"
+      }
+    ]
+  },
+  "generated": 194,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "src/partialJson.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.21.0",
+    "v8": "13.6.233.17-node.53",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026c",
+    "cldr": "48.0",
+    "intl_locale": "es-ES"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "C:\\Users\\tokky\\Documents\\tokkyo proyecto ai\\AbyssCode\\rust\\partialjson-rs",
+      "--inputs",
+      "C:\\Users\\tokky\\Documents\\tokkyo proyecto ai\\AbyssCode\\rust\\partialjson-rs\\cases.jsonl",
+      "--count",
+      "80"
+    ],
+    "cwd": "../.."
+  }
+}
