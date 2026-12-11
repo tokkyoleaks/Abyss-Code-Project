@@ -10,6 +10,7 @@ import { openInBrowser, browserRead, browserEval, browserClick, browserConsole }
 import { findUi, readUi } from './library'
 import { readWebKit } from './webkit'
 import { findWebRefs } from './webrepos'
+import { listTemplates, useTemplate } from './webtemplates'
 import { buildPage, pageJunk, pageProblems } from './webbuild'
 import { readSkill, saveSkill, listSkills, deleteSkill } from './skills'
 import { remember, forget, listKnowledgeTool, usageStats, exportTraining } from './store'
@@ -638,7 +639,7 @@ export const TOOLS: Tool[] = [
   readFile, writeFile, editFile, listDir, globTool, grepTool, findFile, runCommand, commandOutput, stopCommand,
   webSearch, webFetch, osintLookup, osintCatalog,
   openInBrowser, browserRead, browserEval, browserClick, browserConsole,
-  findUi, readUi, readSkill, saveSkill, listSkills, deleteSkill, readWebKit, findWebRefs, buildPage,
+  findUi, readUi, readSkill, saveSkill, listSkills, deleteSkill, readWebKit, findWebRefs, listTemplates, useTemplate, buildPage,
   remember, forget, listKnowledgeTool, usageStats, exportTraining,
   mcpAdd, mcpList, mcpRemove, mcpTest, mcpTools, mcpCall,
 ]

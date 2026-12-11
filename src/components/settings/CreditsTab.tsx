@@ -28,7 +28,7 @@ export function CreditsTab() {
       </div>
       <div className="flex flex-col gap-2">
         <Row icon={Crown} label={t('credits.founder')} value="tokkyo" />
-        <Row icon={Programming} label={t('credits.developer')} value="tokkyo" />
+        <Row icon={Programming} label={t('credits.developer')} value="tokkyo / bzonka" />
         <Row icon={Cpu} label={t('credits.api')} value="Claude / DeepSeek / OpenAI / GrokAI" />
       </div>
       <p className="m-0 text-center text-[12px] text-fg-4">{t('credits.made_with')}</p>
