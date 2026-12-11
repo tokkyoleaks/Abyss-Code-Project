@@ -72,7 +72,9 @@ export default defineConfig({
     port: 5183,
     strictPort: true,
     // The Rust port writes cases.jsonl while recording. Windows locks that file, and watching it kills the dev server.
-    watch: { ignored: ['**/rust/**'] },
+    // Editors that save through a temporary file leave `.name.pid.uuid.tmpdir` folders behind for a moment; reading
+    // those crashed the dev server too, so they are ignored as well.
+    watch: { ignored: ['**/rust/**', '**/*.tmpdir/**', '**/*.tmp', '**/.*.tmpdir/**'] },
   },
   build: {
     outDir: 'dist',

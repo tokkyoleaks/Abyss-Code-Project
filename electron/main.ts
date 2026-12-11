@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { AgentEvent, ApprovalDecision, ChatMode, ModelInfo, SendInput, Settings } from '../shared/types'
 import * as agent from './agent'
+import { closeMcp } from './mcp'
 import { attachBrowser, browserGo, browserNavigate, browserOpenExternal, browserState, destroyBrowser, hideBrowser, showBrowser } from './browser'
 import * as chats from './chats'
 import { ApiError, listModels } from './deepseek'
@@ -344,6 +345,7 @@ if (!refuseDebugLaunch()) {
       stopAllBackground()
       stopLocal()
       destroyBrowser()
+      closeMcp()
     })
   }
 }

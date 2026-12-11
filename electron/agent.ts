@@ -24,7 +24,9 @@ import { isLocal } from './local'
 import { supportsVision } from './models'
 import { activePlugins, pick, type Plugin } from './plugins'
 import { subagentPrompt, systemPrompt, TITLE_SYSTEM } from './prompts'
+import { askedToRepeat, cutLoop, looping } from './repeat'
 import { getApiKey, getSettings, workspaceOf } from './settings'
+import { bump, recordChat } from './store'
 import { findTool, isInside, runTool, TOOLS, type Tool, type ToolKind } from './tools'
 
 type Emit = (event: AgentEvent) => void
@@ -260,6 +262,7 @@ async function executeTool(
   if (flushTimer) clearTimeout(flushTimer)
   flush()
   const status: ToolRunMeta['status'] = run.controller.signal.aborted ? 'cancelled' : res.isError ? 'error' : 'ok'
+  if (status === 'ok') bump('tool_calls')
   const meta = { status, durationMs: Date.now() - started }
   emit({ type: 'tool-end', chatId: chat.id, toolUseId: use.id, meta })
   return result(res.text, meta, tool.kind)
@@ -475,6 +478,7 @@ export async function send(chatId: string, input: SendInput, emit: Emit): Promis
       }
       const system = systemPrompt({ workspace: chat.workspace, access: getSettings().access, language: getSettings().language, mode: chat.mode, plugins, web })
       let result: MessageResult
+      const startedAt = Date.now()
       try {
         result = await callModel(chat, run, emit, apiKey, system, TOOLS, tight)
         tight = false
@@ -486,6 +490,17 @@ export async function send(chatId: string, input: SendInput, emit: Emit): Promis
           continue
         }
         throw error
+      }
+      recordChat(Date.now() - startedAt, result.usage.input, result.usage.output)
+      // El modelo local a veces se queda repitiendo el mismo bloque. Se corta,
+      // salvo que el usuario haya pedido repetir algo a propósito.
+      if (!askedToRepeat(input.text)) {
+        for (const block of result.content) {
+          if (block.type !== 'text') continue
+          const repeated = looping(block.text)
+          if (!repeated) continue
+          block.text = cutLoop(block.text, repeated).trimEnd()
+        }
       }
       pushMessage(chat, emit, { role: 'assistant', content: result.content, meta: { model: getSettings().model } })
 

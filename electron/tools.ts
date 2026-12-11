@@ -6,12 +6,16 @@ import fg from 'fast-glob'
 import type { ToolSchema } from './deepseek'
 import { tr } from './i18n'
 import { expandHome } from './paths'
-import { openInBrowser } from './browser'
+import { openInBrowser, browserRead, browserEval, browserClick, browserConsole } from './browser'
 import { findUi, readUi } from './library'
 import { readWebKit } from './webkit'
 import { findWebRefs } from './webrepos'
 import { buildPage, pageJunk, pageProblems } from './webbuild'
-import { readSkill } from './skills'
+import { readSkill, saveSkill, listSkills, deleteSkill } from './skills'
+import { remember, forget, listKnowledgeTool, usageStats, exportTraining } from './store'
+import { mcpAdd, mcpList, mcpRemove, mcpTest, mcpTools, mcpCall } from './mcp'
+import { osintLookup, osintCatalog } from './osint'
+import { findFile } from './locate'
 import { webFetch, webSearch } from './web'
 
 export type ToolKind = 'read' | 'write' | 'exec' | 'control'
@@ -630,7 +634,14 @@ const stopCommand: Tool = {
   },
 }
 
-export const TOOLS: Tool[] = [readFile, writeFile, editFile, listDir, globTool, grepTool, runCommand, commandOutput, stopCommand, webSearch, webFetch, openInBrowser, findUi, readUi, readSkill, readWebKit, findWebRefs, buildPage]
+export const TOOLS: Tool[] = [
+  readFile, writeFile, editFile, listDir, globTool, grepTool, findFile, runCommand, commandOutput, stopCommand,
+  webSearch, webFetch, osintLookup, osintCatalog,
+  openInBrowser, browserRead, browserEval, browserClick, browserConsole,
+  findUi, readUi, readSkill, saveSkill, listSkills, deleteSkill, readWebKit, findWebRefs, buildPage,
+  remember, forget, listKnowledgeTool, usageStats, exportTraining,
+  mcpAdd, mcpList, mcpRemove, mcpTest, mcpTools, mcpCall,
+]
 
 export function findTool(name: string): Tool | undefined {
   return TOOLS.find(tool => tool.schema.name === name)

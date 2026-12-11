@@ -7,6 +7,7 @@ import { skillsPrompt } from './skills'
 import { pick, type Plugin } from './plugins'
 import { RESOURCES, userPath } from './paths'
 import { shell } from './tools'
+import { knowledgePrompt } from './store'
 
 const ACCESS_TEXT: Record<AccessMode, string> = {
   'ask': 'Modo "Preguntar": el usuario aprueba cada edición de archivos y cada comando antes de que se ejecute. Si rechaza algo, no insistas con lo mismo: pregunta o propón otra vía.',
@@ -48,6 +49,13 @@ Cómo trabajas:
 - Biblioteca de interfaz: tienes miles de componentes reales (fondos animados, sliders, heroes, tarjetas, gráficas) en el disco. Cuando pidan una app, una web o una pieza visual, lee la skill web-pages y, ANTES de escribir, llama a find_ui. El chat enseña las opciones y el usuario elige. No escribas ese componente hasta que elija. Cuando diga cuál, llama a read_ui con su author y slug y usa ESE código como base.
 - Si el mensaje pide una web, landing o interfaz: empieza por build_page con el título, una frase y las secciones que haya dicho. Eso escribe una página real, oscura y con movimiento; luego cambias los textos con edit_file. Después llama a find_web_refs y sustituye un bloque por una pieza de otra librería si mejora el resultado. read_web_kit solo marca el nivel (tipo, movimiento, aire). Entregar la página base con el nombre cambiado es un fallo. Prohibido "Tool 1", lorem, placehold.co y enlaces que el usuario no pasó. Si dijo que el contenido lo irá diciendo después, deja la zona vacía y lista para eso, no la rellenes con mentiras. Abre el resultado en el navegador del panel.
 - Puedes buscar en internet con web_search y leer una página con web_fetch. Úsalas para documentación, errores de compilación y cualquier comando que no tengas seguro. No inventes banderas de un compilador: si dudas, búscalo.
+- Si no sabes dónde está un archivo del usuario, búscalo con find_file (por nombre, extensión, tamaño o fecha) antes de preguntarle. Mira en el escritorio, descargas y documentos.
+- Memoria: cuando el usuario diga "recuerda", te corrija o fije una norma del proyecto, guárdalo con remember. Lo guardado entra en todos los mensajes siguientes. Con list_knowledge ves lo aprendido y con forget borras una entrada.
+- Conectores MCP: mcp_add (comando local o URL https), mcp_list, mcp_test, mcp_tools y mcp_call. Si hay un conector configurado, mira sus herramientas antes de decir que no puedes hacer algo.
+- Navegador del panel: browser_read lee el texto o el HTML, browser_eval ejecuta JavaScript en la página, browser_click pulsa un elemento y browser_console enseña los errores de la consola. Úsalas para comprobar de verdad lo que el usuario está viendo.
+- OSINT pasivo: osint_lookup con un correo, dominio, IP, usuario, teléfono, id de Discord o wallet devuelve DNS, registro, geolocalización, perfiles públicos y enlaces. osint_catalog da recursos por categoría. No ataca, no prueba claves y no salta logins.
+- Cuando una tarea salga bien y merezca repetirse, guárdala con save_skill (pasos, comandos, trampas). Aparece en la lista y se carga con read_skill. list_skills y delete_skill la gestionan.
+- usage_stats enseña lo usado en este equipo. No hace falta que el usuario lo pida para saber cuánto llevas.
 
 Compilar y abrir en este Windows. Si el usuario pide crear algo, compilarlo y abrirlo, haz las tres cosas seguidas, sin detenerte a preguntar:
 - Node.js a .exe: crea el proyecto, instala dependencias y compila con \`npx --yes @yao-pkg/pkg entrada.js --targets node24-win-x64 --output app.exe\` (en este PC hay Node 24). Si falla, búscalo en la web y usa el método que funcione.
@@ -135,6 +143,8 @@ export function systemPrompt(opts: { workspace: string; access: AccessMode; lang
   }
   const skills = skillsPrompt()
   if (skills) parts.push(skills)
+  const knowledge = knowledgePrompt()
+  if (knowledge) parts.push(knowledge)
   if (opts.web) {
     parts.push(
       'El mensaje del usuario pide una página o una interfaz. Empieza por build_page: escribe la página entera (cabecera, hero, secciones, pie, movimiento) y después cambia los textos. read_web_kit no se publica con otro nombre. Si no pidió una web, no uses estas herramientas.',

@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { SkillEntry } from '../shared/types'
 import { tr } from './i18n'
-import { RESOURCES } from './paths'
+import { RESOURCES, userPath } from './paths'
 import { getSettings, updateSettings } from './settings'
 import type { Tool } from './tools'
 
@@ -11,6 +11,22 @@ const BUNDLED_ROOT = 'C:\\Users\\tokky\\Desktop\\Tools para AbyssCode'
 const SKIP_DIR = new Set(['node_modules', '.git', 'dist', 'coverage', 'ctf-pwn', 'ctf-crypto'])
 
 const MAX_TOTAL = 8_000
+
+/** Skills that AbyssCode writes itself, kept apart from the bundled ones. */
+export function ownSkillsDir(): string {
+  return userPath('skills')
+}
+
+export function saveSkillFile(name: string, description: string, body: string): string {
+  const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'skill'
+  const dir = path.join(ownSkillsDir(), slug)
+  fs.mkdirSync(dir, { recursive: true })
+  const file = path.join(dir, 'SKILL.md')
+  const front = `---\nname: ${slug}\ndescription: ${description.replace(/\s+/g, ' ').trim().slice(0, 200)}\n---\n\n`
+  fs.writeFileSync(file, front + body.trim() + '\n', 'utf8')
+  return file
+}
+
 
 function skillName(file: string, text: string): string {
   const named = text.match(/^name:\s*(.+)$/m)
@@ -161,3 +177,81 @@ export const readSkill: Tool = {
     return { text }
   },
 }
+
+export const saveSkill: Tool = {
+  kind: 'write',
+  schema: {
+    name: 'save_skill',
+    description:
+      'Save a reusable skill (a short Markdown procedure) that AbyssCode can load later with read_skill. ' +
+      'Write it once a task showed a way of working worth repeating: steps, commands, traps to avoid. ' +
+      'Keep it under 120 lines and write the body in the user language.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'Skill name, e.g. "deploy-static-site" or "parse-pcap".' },
+        description: { type: 'string', description: 'One line: when this skill applies.' },
+        body: { type: 'string', description: 'Markdown body with the steps, without frontmatter.' },
+      },
+      required: ['name', 'description', 'body'],
+    },
+  },
+  paths: () => [],
+  async run(input) {
+    const name = String(input.name ?? '').trim()
+    const description = String(input.description ?? '').trim()
+    const body = String(input.body ?? '').trim()
+    if (!name || !description || !body) {
+      return { text: tr('Faltan name, description o body.', 'name, description or body is missing.'), isError: true }
+    }
+    const file = saveSkillFile(name, description, body)
+    addSkillsFrom(ownSkillsDir())
+    return { text: tr(`Skill guardada en ${file}. Ya aparece en la lista de skills.`, `Skill saved to ${file}. It is already in the skill list.`) }
+  },
+}
+
+export const listSkills: Tool = {
+  kind: 'read',
+  schema: {
+    name: 'list_skills',
+    description: 'List the installed skills with their state and where each file lives.',
+    input_schema: { type: 'object', properties: {} },
+  },
+  paths: () => [],
+  async run() {
+    const skills = getSettings().skills
+    if (skills.length === 0) return { text: tr('No hay skills instaladas.', 'No skills installed.') }
+    return {
+      text: skills.map(skill => `- ${skill.name}${skill.enabled ? '' : tr(' (apagada)', ' (off)')}: ${skill.file}`).join('\n'),
+    }
+  },
+}
+
+export const deleteSkill: Tool = {
+  kind: 'write',
+  schema: {
+    name: 'delete_skill',
+    description: 'Remove a skill written by AbyssCode. The folder moves to the trash instead of being erased.',
+    input_schema: {
+      type: 'object',
+      properties: { name: { type: 'string', description: 'Skill name exactly as listed.' } },
+      required: ['name'],
+    },
+  },
+  paths: () => [],
+  async run(input) {
+    const name = String(input.name ?? '').trim()
+    const skill = getSettings().skills.find(item => item.name === name)
+    if (!skill) return { text: tr(`No hay ninguna skill llamada "${name}".`, `There is no skill named "${name}".`), isError: true }
+    const dir = path.dirname(skill.file)
+    if (!dir.startsWith(ownSkillsDir())) {
+      return { text: tr('Esa skill viene con la app o de tus carpetas: apágala en Ajustes, no la borres desde aquí.', 'That skill comes with the app or from your folders: turn it off in Settings instead of deleting it here.'), isError: true }
+    }
+    const trash = path.join(userPath('skills-papelera'), `${path.basename(dir)}-${Date.now()}`)
+    fs.mkdirSync(path.dirname(trash), { recursive: true })
+    fs.renameSync(dir, trash)
+    removeSkill(skill.id)
+    return { text: tr(`Skill "${name}" movida a ${trash}.`, `Skill "${name}" moved to ${trash}.`) }
+  },
+}
+
