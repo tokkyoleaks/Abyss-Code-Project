@@ -35,6 +35,14 @@ pnpm dist
 
 El instalador queda en `release`.
 
+Cuando cambie la app o el modelo, la release se pone al día con:
+
+```powershell
+pnpm release
+```
+
+Compila, hace el push del código, sube el instalador y las partes del modelo a la versión de GitHub y comprueba que lo descargado tiene el mismo SHA-256 que lo compilado. Hace falta tener `gh auth login` hecho en el equipo. Con `-SkipBuild` solo sube lo que ya está en `release`.
+
 ---
 
 # AbyssCode
@@ -71,3 +79,11 @@ pnpm dist
 ```
 
 The installer is written to `release`.
+
+When the app or the model changes, the release is updated with:
+
+```powershell
+pnpm release
+```
+
+It builds, pushes the code, uploads the installer and the model parts to the GitHub release, and checks that the download has the same SHA-256 as the build. It needs `gh auth login` on the machine. With `-SkipBuild` it only uploads what is already in `release`.

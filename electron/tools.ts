@@ -10,6 +10,7 @@ import { openInBrowser } from './browser'
 import { findUi, readUi } from './library'
 import { readWebKit } from './webkit'
 import { findWebRefs } from './webrepos'
+import { buildPage, pageJunk, pageProblems } from './webbuild'
 import { readSkill } from './skills'
 import { webFetch, webSearch } from './web'
 
@@ -288,14 +289,29 @@ const writeFile: Tool = {
   async run(input, ctx) {
     const file = resolvePath(str(input, 'path'), ctx.workspace)
     const content = str(input, 'content', false)
+    // An HTML page full of "Tool 1" and placeholder links is not a page. Refuse it
+    // and say why, so the model fixes it instead of shipping the template.
+    if (/\.html?$/i.test(file)) {
+      const junk = pageJunk(content)
+      if (junk.length > 0) {
+        throw new ToolError(tr(
+          `No he escrito la página: ${junk.join(', ')}. Eso no es una página terminada. Usa build_page para la base y cambia los textos, sin dejar huecos ni enlaces inventados.`,
+          `I did not write the page: it ${junk.join(', ')}. That is not a finished page. Use build_page for the base and change the words, without placeholders or invented links.`,
+        ))
+      }
+    }
     const existed = fs.existsSync(file)
     await fs.promises.mkdir(path.dirname(file), { recursive: true })
     await fs.promises.writeFile(file, content, 'utf8')
     const lines = content === '' ? 0 : content.split(/\r?\n/).length
+    const thin = /\.html?$/i.test(file) ? pageProblems(content) : []
+    const note = thin.length > 0
+      ? tr(`\nAviso: la página aún ${thin.join(', ')}. Complétala antes de darla por terminada.`, `\nNote: the page still ${thin.join(', ')}. Finish it before calling it done.`)
+      : ''
     return {
-      text: existed
+      text: (existed
         ? tr(`Sobrescrito: ${file} (${lines} líneas).`, `Overwritten: ${file} (${lines} lines).`)
-        : tr(`Creado: ${file} (${lines} líneas).`, `Created: ${file} (${lines} lines).`),
+        : tr(`Creado: ${file} (${lines} líneas).`, `Created: ${file} (${lines} lines).`)) + note,
     }
   },
 }
@@ -345,6 +361,16 @@ const editFile: Tool = {
       ))
     }
     const updated = input.replace_all === true ? text.split(needle).join(replacement) : text.replace(needle, () => replacement)
+    if (/\.html?$/i.test(file)) {
+      const before = new Set(pageJunk(text))
+      const introduced = pageJunk(updated).filter(problem => !before.has(problem))
+      if (introduced.length > 0) {
+        throw new ToolError(tr(
+          `La edición dejaría la página con ${introduced.join(', ')}. No metas texto de relleno ni enlaces inventados.`,
+          `The edit would leave the page with ${introduced.join(', ')}. Do not add filler text or invented links.`,
+        ))
+      }
+    }
     await fs.promises.writeFile(file, crlf ? updated.replace(/\n/g, '\r\n') : updated, 'utf8')
     const changes = input.replace_all === true ? count : 1
     return {
@@ -604,7 +630,7 @@ const stopCommand: Tool = {
   },
 }
 
-export const TOOLS: Tool[] = [readFile, writeFile, editFile, listDir, globTool, grepTool, runCommand, commandOutput, stopCommand, webSearch, webFetch, openInBrowser, findUi, readUi, readSkill, readWebKit, findWebRefs]
+export const TOOLS: Tool[] = [readFile, writeFile, editFile, listDir, globTool, grepTool, runCommand, commandOutput, stopCommand, webSearch, webFetch, openInBrowser, findUi, readUi, readSkill, readWebKit, findWebRefs, buildPage]
 
 export function findTool(name: string): Tool | undefined {
   return TOOLS.find(tool => tool.schema.name === name)

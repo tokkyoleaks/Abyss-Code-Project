@@ -21,7 +21,8 @@
     "mock": "node scripts/mock-deepseek.mjs",
     "e2e": "node scripts/e2e.mjs",
     "e2e:local": "node scripts/e2e-local.mjs",
-    "probar-clave": "node scripts/probar-clave.mjs"
+    "probar-clave": "node scripts/probar-clave.mjs",
+    "release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish-release.ps1"
   },
   "dependencies": {
     "eventsource-parser": "4.1.2",

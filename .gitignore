@@ -8,3 +8,4 @@ release/
 *.gguf
 rust/**/target/
 rust/**/pkg/
+tsconfig.tsbuildinfo

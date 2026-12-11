@@ -88,6 +88,7 @@ export function describeTool(name: string, input: Record<string, unknown>): stri
     case 'read_ui': return `${s('author')}/${s('slug')}`
     case 'read_skill': return s('name')
     case 'read_web_kit': return 'page'
+    case 'build_page': return s('title') || s('output')
     case 'web_fetch':
     case 'open_in_browser': return s('url')
     case 'command_output':
