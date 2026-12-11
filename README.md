@@ -86,4 +86,4 @@ When the app or the model changes, the release is updated with:
 pnpm release
 ```
 
-It builds, pushes the code, uploads the installer and the model parts to the GitHub release, and checks that the download has the same SHA-256 as the build. It needs `gh auth login` on the machine. With `-SkipBuild` it only uploads what is already in `release`.
+It builds, pushes the code, uploads the installer and the model parts to the GitHub release, and checks that the download has the same SHA-256 as the build. It needs `gh auth login` on the machine. With `-SkipBuild` it only uploads what is already in `release`, and with `-NoModel` it does not upload the model parts again when only the app changed.

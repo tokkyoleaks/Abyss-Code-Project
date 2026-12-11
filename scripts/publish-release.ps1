@@ -6,11 +6,13 @@
 #
 #   pnpm release            compila y publica
 #   pnpm release -SkipBuild solo sube lo que ya esta en release/
+#   pnpm release -NoModel   no vuelve a subir las partes del modelo (solo cambio la app)
 #
 # Requiere `gh auth login` hecho en este equipo.
 
 param(
   [switch]$SkipBuild,
+  [switch]$NoModel,
   [string]$Message = '',
   [string]$Version = ''
 )
@@ -60,8 +62,10 @@ $head = (git rev-parse --short HEAD).Trim()
 # 3. Subir a la release
 Step "Subiendo a la release $tag"
 $assets = @($setup)
-if (Test-Path $parts) { $assets += (Get-ChildItem $parts -Filter '*.part*' -File | ForEach-Object { $_.FullName }) }
-if (Test-Path $joiner) { $assets += $joiner }
+if (-not $NoModel) {
+  if (Test-Path $parts) { $assets += (Get-ChildItem $parts -Filter '*.part*' -File | ForEach-Object { $_.FullName }) }
+  if (Test-Path $joiner) { $assets += $joiner }
+}
 
 & gh release upload $tag @assets --clobber
 if ($LASTEXITCODE -ne 0) { throw "La subida a la release $tag fallo." }
