@@ -57,11 +57,9 @@ nsis:
   installerSidebar: build/installerSidebar.bmp
   uninstallerSidebar: build/uninstallerSidebar.bmp
   installerHeader: build/installerHeader.bmp
-  # English first; Windows in Spanish gets the Spanish installer automatically.
   installerLanguages:
     - en_US
     - es_ES
   language: "1033"
   multiLanguageInstaller: true
   displayLanguageSelector: false
-  include: build/installer.nsh
