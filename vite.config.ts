@@ -71,10 +71,13 @@ export default defineConfig({
   server: {
     port: 5183,
     strictPort: true,
-    // The Rust port writes cases.jsonl while recording. Windows locks that file, and watching it kills the dev server.
-    // Editors that save through a temporary file leave `.name.pid.uuid.tmpdir` folders behind for a moment; reading
-    // those crashed the dev server too, so they are ignored as well.
-    watch: { ignored: ['**/rust/**', '**/*.tmpdir/**', '**/*.tmp', '**/.*.tmpdir/**'] },
+    // Files that must never be watched: the Rust recorder locks cases.jsonl, the
+    // build output (dist, release) locks page.html while electron-builder packs it,
+    // and editors leave `.name.pid.uuid.tmpdir` folders behind. Watching any of
+    // them throws EBUSY on Windows and kills the dev server.
+    watch: {
+      ignored: ['**/rust/**', '**/release/**', '**/dist/**', '**/dist-electron/**', '**/*.tmpdir/**', '**/*.tmp'],
+    },
   },
   build: {
     outDir: 'dist',
