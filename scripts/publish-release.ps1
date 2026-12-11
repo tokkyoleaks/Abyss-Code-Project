@@ -58,7 +58,9 @@ if (-not $SkipBuild) {
   Step "Compilando $tag desde $($head.Substring(0, 7))"
   $buildInfo = Join-Path $root 'resources\build.json'
   $stamp = @{ version = $Version; commit = $head; built = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json
-  Set-Content -Path $buildInfo -Value $stamp -Encoding UTF8
+  # UTF-8 sin BOM: con BOM, JSON.parse del build.json falla en la app y Check Update
+  # creeria siempre que esta al dia.
+  [System.IO.File]::WriteAllText($buildInfo, $stamp, (New-Object System.Text.UTF8Encoding $false))
   $log = Join-Path $env:TEMP "abyss-build-$Version.log"
   $code = Run $log { pnpm dist }
   if ($code -ne 0) {

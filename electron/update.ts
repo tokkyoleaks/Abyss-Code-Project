@@ -21,7 +21,10 @@ export interface UpdateStatus {
  */
 function builtSha(): string {
   try {
-    const data = JSON.parse(fs.readFileSync(path.join(RESOURCES, 'build.json'), 'utf8')) as { commit?: string }
+    // PowerShell writes build.json as UTF-8 with a BOM; strip it or JSON.parse throws
+    // and Check Update would always report "up to date" on an installed copy.
+    const raw = fs.readFileSync(path.join(RESOURCES, 'build.json'), 'utf8').replace(/^\uFEFF/, '')
+    const data = JSON.parse(raw) as { commit?: string }
     return (data.commit ?? '').trim()
   } catch {
     return ''
