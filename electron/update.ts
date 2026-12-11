@@ -3,7 +3,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { APP_ROOT } from './paths'
+import { APP_ROOT, RESOURCES } from './paths'
 
 const REPO = 'tokkyoleaks/Abyss-Code-Project'
 
@@ -14,11 +14,25 @@ export interface UpdateStatus {
   message: string
 }
 
+/**
+ * Commit the installer was built from. Installed copies have no .git, so the
+ * publish script leaves this file next to the resources and it is what
+ * "Check Update" compares against.
+ */
+function builtSha(): string {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(RESOURCES, 'build.json'), 'utf8')) as { commit?: string }
+    return (data.commit ?? '').trim()
+  } catch {
+    return ''
+  }
+}
+
 function localSha(): string {
   try {
     return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: APP_ROOT, encoding: 'utf8', windowsHide: true }).trim()
   } catch {
-    return ''
+    return builtSha()
   }
 }
 
@@ -31,7 +45,7 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
   const remote = data.sha ?? ''
   const local = localSha()
   return {
-    behind: remote.length > 0 && remote !== local,
+    behind: remote.length > 0 && local.length > 0 && remote !== local,
     local: local.slice(0, 7),
     remote: remote.slice(0, 7),
     message: (data.commit?.message ?? '').split('\n')[0] ?? '',

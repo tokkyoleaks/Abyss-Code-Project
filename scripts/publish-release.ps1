@@ -33,9 +33,23 @@ $joiner = Join-Path $root 'unir-modelo.ps1'
 
 function Step($text) { Write-Host "== $text" -ForegroundColor Cyan }
 
-# 1. Compilar
+# 1. Commit del codigo. Va antes de compilar porque el instalador guarda el
+#    commit del que salio, y asi "Check Update" compara contra el correcto.
+Step 'Revisando el repositorio'
+$dirty = @(git status --porcelain=v1)
+if ($dirty.Count -gt 0) {
+  if (-not $Message) { $Message = "Actualiza AbyssCode a $tag" }
+  git add -A
+  git commit -m $Message | Out-Null
+}
+$branch = (git rev-parse --abbrev-ref HEAD).Trim()
+$head = (git rev-parse HEAD).Trim()
+
+# 2. Compilar
 if (-not $SkipBuild) {
-  Step "Compilando $tag"
+  Step "Compilando $tag desde $($head.Substring(0, 7))"
+  $buildInfo = Join-Path $root 'resources\build.json'
+  Set-Content -Path $buildInfo -Encoding UTF8 -Value (@{ version = $Version; commit = $head; built = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json)
   $log = Join-Path $env:TEMP "abyss-build-$Version.log"
   & pnpm dist *> $log
   if ($LASTEXITCODE -ne 0) {
@@ -47,17 +61,8 @@ if (-not $SkipBuild) {
 
 if (-not (Test-Path $setup)) { throw "Falta el instalador: $setup" }
 
-# 2. Commit y push del codigo
-Step 'Revisando el repositorio'
-$dirty = @(git status --porcelain=v1)
-if ($dirty.Count -gt 0) {
-  if (-not $Message) { $Message = "Actualiza AbyssCode a $tag" }
-  git add -A
-  git commit -m $Message | Out-Null
-}
-$branch = (git rev-parse --abbrev-ref HEAD).Trim()
+# 3. Push del codigo
 git push origin $branch
-$head = (git rev-parse --short HEAD).Trim()
 
 # 3. Subir a la release
 Step "Subiendo a la release $tag"

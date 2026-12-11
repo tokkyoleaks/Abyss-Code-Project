@@ -9,3 +9,4 @@ release/
 rust/**/target/
 rust/**/pkg/
 tsconfig.tsbuildinfo
+resources/build.json
