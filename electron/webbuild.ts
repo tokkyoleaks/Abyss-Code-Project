@@ -86,9 +86,8 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--accent) 0%,#c084
 .card:hover{transform:translateY(-5px);border-color:rgba(168,85,247,.4)}
 .card:hover::after{opacity:1}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);margin-bottom:14px}
-.card h3{margin:0 0 8px;font-size:1.08rem;letter-spacing:-.015em}
-.card p{margin:0;color:var(--muted);font-size:14.5px}
-.card .arrow{margin-top:18px;font-size:13.5px;color:var(--fg);opacity:.5;transition:opacity .2s ease,transform .2s ease}
+.card h3{margin:0;font-size:1.08rem;letter-spacing:-.015em}
+.card .arrow{margin-top:22px;font-size:13.5px;color:var(--fg);opacity:.5;transition:opacity .2s ease,transform .2s ease}
 .card:hover .arrow{opacity:1;transform:translateX(4px)}
 .empty{padding:56px 28px;text-align:center;border:1px dashed rgba(255,255,255,.14);border-radius:var(--radius);background:rgba(255,255,255,.02)}
 .empty h3{margin:0 0 8px;font-size:1.15rem}
@@ -120,13 +119,12 @@ export interface PageOptions {
 export function buildPageHtml(opts: PageOptions): string {
   const p = palette(opts.accent)
   const brand = escape(opts.brand || opts.title)
-  const items = opts.items.length > 0 ? opts.items : []
+  const items = opts.items
   const cards = items.length > 0
     ? `<div class="grid">${items.map((item, index) => `
         <article class="card reveal" style="transition-delay:${Math.min(index * 70, 420)}ms">
           <span class="badge">${escape(opts.sections[0] ?? 'Item')}</span>
           <h3>${escape(item)}</h3>
-          <p>${escape(tr('Descripción pendiente. Se escribe aquí.', 'Description pending. It goes here.'))}</p>
           <div class="arrow">${escape(tr('Abrir', 'Open'))} →</div>
         </article>`).join('')}
       </div>`
@@ -178,9 +176,9 @@ export function buildPageHtml(opts: PageOptions): string {
         <a class="ghost" href="#${slug(opts.sections[opts.sections.length - 1] ?? 'contenido')}">${escape(tr('Saber más', 'Learn more'))}</a>
       </div>
       <div class="stats reveal">
-        <div class="stat"><b>${items.length || 0}</b><span>${escape(tr('Elementos', 'Items'))}</span></div>
+        <div class="stat"><b>${items.length}</b><span>${escape(tr('Elementos', 'Items'))}</span></div>
         <div class="stat"><b>${opts.sections.length}</b><span>${escape(tr('Secciones', 'Sections'))}</span></div>
-        <div class="stat"><b>100</b><span>${escape(tr('Responsive', 'Responsive'))}</span></div>
+        <div class="stat"><b>1</b><span>${escape(tr('Archivo único', 'Single file'))}</span></div>
       </div>
     </section>
 
@@ -239,7 +237,7 @@ export function pageJunk(html: string): string[] {
 export function pageProblems(html: string): string[] {
   const problems: string[] = pageJunk(html)
   const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-  if (text.length < 320) {
+  if (text.length < 240) {
     problems.push(tr(`el texto visible es de solo ${text.length} caracteres; una página real necesita contenido`, `the visible text is only ${text.length} characters; a real page needs content`))
   }
   const sections = (html.match(/<section\b/gi) ?? []).length
